@@ -41,6 +41,19 @@ Build an optimized binary that can be used as shown above:
 cargo build --release
 ```
 
+## Continuous Benchmarking Setup
+
+The Benchmark workflow authenticates with a Bencher project API key:
+
+1. Sign in to the [Bencher Console](https://bencher.dev/console) with an account that has manage permission on the `rust-bpmn-analyzer` project, and create a project API key.
+2. To avoid periodic expiry renewals, leave the key's time-to-live (TTL) unset. The [project key API documentation](https://bencher.dev/docs/api/projects/keys/) specifies a lifetime of over 128 years when TTL is omitted.
+3. Copy the key immediately; Bencher only returns the plaintext key once.
+4. In this GitHub repository, open **Settings > Secrets and variables > Actions > New repository secret**. Name it `BENCHER_API_KEY` and paste the key as its value.
+5. Run the **Benchmark** workflow from the Actions tab. After confirming uploads succeed, remove the obsolete `BENCHER_API_TOKEN` secret and revoke the old token in Bencher.
+
+Bencher installation and uploads are skipped when the secret is unavailable, including for pull requests from forks.
+See the [Bencher GitHub Actions guide](https://bencher.dev/docs/how-to/github-actions/) for authentication details.
+
 ## Partial Order Reduction (POR) (experimental)
 
 The analyzer supports **Partial Order Reduction** using ample sets to dramatically reduce the state space for models with independent parallel activities. This is especially effective for BPMN models with parallel gateways where branches don't communicate.

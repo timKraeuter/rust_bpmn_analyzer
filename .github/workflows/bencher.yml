@@ -19,6 +19,7 @@ jobs:
       BENCHER_PROJECT: rust-bpmn-analyzer
       BENCHER_TESTBED: ubuntu-latest
       BENCHER_ADAPTER: shell_hyperfine
+      BENCHER_API_KEY: ${{ secrets.BENCHER_API_KEY }}
 
     steps:
       - uses: actions/checkout@v7
@@ -28,17 +29,13 @@ jobs:
       - name: Build APP
         run: cargo build --release
       - uses: bencherdev/bencher@main
-        if: ${{ env.BENCHER_API_TOKEN != '' }}
-        env:
-          BENCHER_API_TOKEN: ${{ secrets.BENCHER_API_TOKEN }}
+        if: ${{ env.BENCHER_API_KEY != '' }}
       - name: Track Benchmarks with Bencher using hyperfine
-        if: ${{ env.BENCHER_API_TOKEN != '' }}
-        env:
-          BENCHER_API_TOKEN: ${{ secrets.BENCHER_API_TOKEN }}
+        if: ${{ env.BENCHER_API_KEY != '' }}
         run: |
           bencher run \
           --file results.json \
           --branch "$GITHUB_REF_NAME" \
-          --token "${{ secrets.BENCHER_API_TOKEN }}" \
+          --key "$BENCHER_API_KEY" \
           --err \
           "hyperfine -L bpmnModel benchmark_input/p10x01.bpmn,benchmark_input/p15x01.bpmn,benchmark_input/p17x01.bpmn,benchmark_input/400.bpmn,benchmark_input/500.bpmn './target/release/rust_bpmn_analyzer_cli -f ./{bpmnModel} -p safeness,option-to-complete,proper-completion,no-dead-activities' --export-json results.json"
